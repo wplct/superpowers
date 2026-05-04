@@ -7,7 +7,7 @@ description: Use when you have a spec or requirements for a multi-step task, bef
 
 ## Overview
 
-Write comprehensive implementation plans assuming the engineer has zero context for our codebase and questionable taste. Document everything they need to know: which files to touch for each task, code, testing, docs they might need to check, how to test it. Give them the whole plan as bite-sized tasks. DRY. YAGNI. TDD. Frequent commits.
+Write comprehensive implementation plans assuming the engineer has zero context for our codebase and questionable taste. Document everything they need to know: which files to touch for each task, code, testing, docs they might need to check, how to test it. Give them the whole plan as 30-60 minute review-sized tasks. DRY. YAGNI. TDD. Frequent commits.
 
 Assume they are a skilled developer, but know almost nothing about our toolset or problem domain. Assume they don't know good test design very well.
 
@@ -17,6 +17,7 @@ Assume they are a skilled developer, but know almost nothing about our toolset o
 
 **Save plans to:** `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`
 - (User preferences for plan location override this default)
+- Plans may be written to `docs/superpowers/plans/`; leave generated plan files unstaged unless your human partner explicitly asks.
 
 ## Scope Check
 
@@ -33,14 +34,16 @@ Before defining tasks, map out which files will be created or modified and what 
 
 This structure informs the task decomposition. Each task should produce self-contained changes that make sense independently.
 
-## Bite-Sized Task Granularity
+## Review-Sized Task Granularity
 
-**Each step is one action (2-5 minutes):**
-- "Write the failing test" - step
-- "Run it to make sure it fails" - step
-- "Implement the minimal code to make the test pass" - step
-- "Run the tests and make sure they pass" - step
-- "Commit" - step
+**Each task should be one 30-60 minute implementation unit:**
+- One coherent feature slice, bug fix, or refactor that can be implemented and reviewed as a unit
+- Includes tests, implementation, verification, and commit within the same task
+- Small enough for spec and code quality reviewers to inspect without losing context
+- Large enough to avoid repeated handoff/review overhead for 2-5 minute micro-steps
+- Split only when work crosses unrelated subsystems, has distinct verification boundaries, or would exceed about 60 minutes
+
+TDD still applies inside the task: write the failing test, verify it fails, implement, verify it passes. Do NOT split those into separate plan tasks unless they are genuinely different implementation units.
 
 ## Plan Document Header
 
@@ -49,7 +52,7 @@ This structure informs the task decomposition. Each task should produce self-con
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Tasks are 30-60 minute review-sized units.
 
 **Goal:** [One sentence describing what this builds]
 
@@ -70,32 +73,18 @@ This structure informs the task decomposition. Each task should produce self-con
 - Modify: `exact/path/to/existing.py:123-145`
 - Test: `tests/exact/path/to/test.py`
 
-- [ ] **Step 1: Write the failing test**
+**Goal:** [What this task delivers in one or two sentences]
 
-```python
-def test_specific_behavior():
-    result = function(input)
-    assert result == expected
-```
+**Implementation Requirements:**
+- Write the failing test first and verify it fails for the expected reason
+- Implement the minimum production change needed
+- Keep changes within the listed files and established project patterns
 
-- [ ] **Step 2: Run test to verify it fails**
+**Verification:**
+- Run: `pytest tests/path/test.py::test_name -v`
+- Expected: FAIL before implementation, PASS after implementation
 
-Run: `pytest tests/path/test.py::test_name -v`
-Expected: FAIL with "function not defined"
-
-- [ ] **Step 3: Write minimal implementation**
-
-```python
-def function(input):
-    return expected
-```
-
-- [ ] **Step 4: Run test to verify it passes**
-
-Run: `pytest tests/path/test.py::test_name -v`
-Expected: PASS
-
-- [ ] **Step 5: Commit**
+**Commit:**
 
 ```bash
 git add tests/path/test.py src/path/file.py
@@ -105,19 +94,21 @@ git commit -m "feat: add specific feature"
 
 ## No Placeholders
 
-Every step must contain the actual content an engineer needs. These are **plan failures** — never write them:
+Every task must contain the actual content an engineer needs. These are **plan failures** — never write them:
 - "TBD", "TODO", "implement later", "fill in details"
 - "Add appropriate error handling" / "add validation" / "handle edge cases"
 - "Write tests for the above" (without actual test code)
 - "Similar to Task N" (repeat the code — the engineer may be reading tasks out of order)
-- Steps that describe what to do without showing how (code blocks required for code steps)
+- Tasks that describe what to do without enough implementation and verification detail
 - References to types, functions, or methods not defined in any task
 
 ## Remember
 - Exact file paths always
-- Complete code in every step — if a step changes code, show the code
+- Include concrete test cases, interfaces, and key implementation details
 - Exact commands with expected output
+- 30-60 minute review-sized tasks
 - DRY, YAGNI, TDD, frequent commits
+- Leave generated files under `docs/superpowers/` unstaged unless explicitly requested
 
 ## Self-Review
 
@@ -129,13 +120,15 @@ After writing the complete plan, look at the spec with fresh eyes and check the 
 
 **3. Type consistency:** Do the types, method signatures, and property names you used in later tasks match what you defined in earlier tasks? A function called `clearLayers()` in Task 3 but `clearFullLayers()` in Task 7 is a bug.
 
+**4. Task sizing:** Is each task a coherent 30-60 minute unit? If you created lots of 2-5 minute micro-tasks, merge them. If a task is too large for a reviewer to inspect, split it.
+
 If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
 
 ## Execution Handoff
 
 After saving the plan, offer execution choice:
 
-**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Two execution options:**
+**"Plan complete and saved to `docs/superpowers/plans/<filename>.md` and left unstaged. Two execution options:**
 
 **1. Subagent-Driven (recommended)** - I dispatch a fresh subagent per task, review between tasks, fast iteration
 
